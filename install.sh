@@ -36,7 +36,7 @@ if [ -n "${GITHUB_TOKEN:-}" ]; then
 fi
 
 echo "==> resolving latest release of $REPO"
-JSON="$(curl -fsSL "${AUTH[@]}" "https://api.github.com/repos/$REPO/releases/$VERSION")"
+JSON="$(curl -fsSL ${AUTH[@]+"${AUTH[@]}"} "https://api.github.com/repos/$REPO/releases/$VERSION")"
 URLS="$(printf '%s' "$JSON" | grep -oE "\"browser_download_url\": *\"[^\"]+\"")"
 
 url_for() { printf '%s\n' "$URLS" | grep -E "$1\"" | head -n1 | sed -E 's/.*"(https[^"]+)"/\1/'; }
@@ -47,8 +47,8 @@ SUM_URL="$(url_for "/checksums.txt")"
 [ -n "$SUM_URL" ] || { echo "checksums.txt not found in release $VERSION" >&2; exit 1; }
 
 echo "==> downloading $(basename "$BIN_URL")"
-curl -fsSL "${AUTH[@]}" -o "$TMP/g" "$BIN_URL"
-curl -fsSL "${AUTH[@]}" -o "$TMP/checksums.txt" "$SUM_URL"
+curl -fsSL ${AUTH[@]+"${AUTH[@]}"} -o "$TMP/g" "$BIN_URL"
+curl -fsSL ${AUTH[@]+"${AUTH[@]}"} -o "$TMP/checksums.txt" "$SUM_URL"
 
 # verify (linux: sha256sum, macOS: shasum)
 EXPECTED="$(awk -v n="$(basename "$BIN_URL")" '$2==n{print $1}' "$TMP/checksums.txt")"
