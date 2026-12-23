@@ -29,8 +29,6 @@ func main() {
 			runBitly(rest)
 		case "-cc", "--cc":
 			runCc(rest)
-		case "-ddys", "--ddys":
-			runDdys(rest)
 		case "-deepl", "--deepl":
 			runDeepl(rest)
 		case "-encode", "--encode":
@@ -126,14 +124,6 @@ func runEncode(args []string) {
 		return
 	}
 	fmt.Println("Encoded string:", apps.EncodeString(fs.Arg(0)))
-}
-
-func runDdys(args []string) {
-	fs := newFS("ddys", ddysHelp)
-	fs.Parse(args)
-	if err := apps.Ddys(); err != nil {
-		fmt.Println(apps.ERROR_EMOJI, err)
-	}
 }
 
 func runDeepl(args []string) {
@@ -261,7 +251,6 @@ Commands:
   -audio <file>         Print audio metadata
   -bitly <url>          Shorten a URL
   -cc <MB>              Create a junk file of N MB
-  -ddys                  List ddys video tasks
   -deepl <text>          Translate (zh<->en) via DeepL
   -encode <string>      Encode a string
   -env                   Show config file path and which keys are set
@@ -306,14 +295,6 @@ Requires G_BITLY_TOKEN in ~/.config/g.env (see g.env.example).
 
 Example:
   g -bitly https://example.com/very/long/path
-`
-
-const ddysHelp = `Ddys - list recent ddys video tasks.
-
-Usage:
-  g -ddys
-
-Requires G_DDYS_ENDPOINT and G_DDYS_TOKEN in ~/.config/g.env (see g.env.example).
 `
 
 const deeplHelp = `Deepl - translate text with DeepL (Chinese in → English out, otherwise → Chinese).

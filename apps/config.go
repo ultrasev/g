@@ -14,8 +14,6 @@ import (
 var ConfigKeys = []string{
 	"G_BITLY_TOKEN",
 	"G_DEEPL_AUTH_KEY",
-	"G_DDYS_TOKEN",
-	"G_DDYS_ENDPOINT",
 	"G_INFORM_ENDPOINT",
 	"G_JELLYFIN_USER",
 	"G_JELLYFIN_HOST",

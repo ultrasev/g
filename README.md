@@ -40,7 +40,6 @@ g -a                     # Random account names and passwords
 g -audio <file>          # Audio metadata (needs ffprobe)
 g -bitly <url>           # Shorten a URL                      G_BITLY_TOKEN
 g -cc <MB>               # Create a junk cc.txt of N MB
-g -ddys                  # List ddys video tasks               G_DDYS_TOKEN
 g -deepl <text>          # Translate zh<->en via DeepL         G_DEEPL_AUTH_KEY
 g -encode <string>       # Obfuscate a string
 g -env                   # Config path + which keys are set
