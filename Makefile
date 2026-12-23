@@ -2,12 +2,15 @@ export GO111MODULE=on
 
 BINARY_NAME=g
 
-TARGET_DIR=/usr/local/bin
+# user-writable by default — no sudo needed (override: make install PREFIX=/usr/local/bin)
+PREFIX ?= $(HOME)/.local/bin
 
-# native build
+# native build (version stamped from git tags, e.g. v0.2.0 or v0.2.0-dirty)
+VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
+
 build:
 	gofmt -w .
-	go build -ldflags="-s -w" .
+	go build -ldflags="-s -w -X github.com/ultrasev/g/cmd.version=$(VERSION)" .
 
 # cross-compile for Linux with the current host architecture
 build-linux:
@@ -25,8 +28,9 @@ release-snapshot:
 	goreleaser release --snapshot --clean
 
 install: build
-	install -m 0755 $(BINARY_NAME) $(TARGET_DIR)
-	@echo "Installed to $(TARGET_DIR)"
+	mkdir -p $(PREFIX)
+	install -m 0755 $(BINARY_NAME) $(PREFIX)/
+	@echo "Installed to $(PREFIX)/$(BINARY_NAME)"
 
 clean:
 	rm -f $(BINARY_NAME) g-linux-* g-linux g-darwin-* dist/

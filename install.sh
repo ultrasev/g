@@ -3,13 +3,13 @@
 # Works on linux/darwin, amd64/arm64. Public repo: no token needed.
 #
 # Usage:  curl -fsSL https://raw.githubusercontent.com/ultrasev/g/master/install.sh | bash
-#         DEST=~/.local/bin ./install.sh        # install elsewhere (default /usr/local/bin)
+#         DEST=~/.local/bin ./install.sh        # install elsewhere (default ~/.local/bin)
 #         VERSION=v0.2.0  ./install.sh          # pin a version (default: latest)
 # Set GITHUB_TOKEN to raise the anonymous API rate limit.
 set -euo pipefail
 
 REPO="ultrasev/g"
-DEST="${DEST:-/usr/local/bin}"
+DEST="${DEST:-$HOME/.local/bin}"
 VERSION="${VERSION:-latest}"
 
 OS="$(uname -s | tr '[:upper:]' '[:lower:]')"
@@ -62,4 +62,8 @@ echo "    checksum OK"
 mkdir -p "$DEST"
 install -m 0755 "$TMP/g" "$DEST/g"
 echo "==> installed $DEST/g"
+case ":$PATH:" in
+  *":$DEST:"*) ;;
+  *) echo "note: $DEST is not on your PATH — add it to your shell profile" ;;
+esac
 "$DEST/g" -version
