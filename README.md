@@ -57,19 +57,8 @@ g completion [bash|zsh|fish|powershell]
 ```
 
 Flags follow POSIX conventions (`--title`, `--url`, `--icon`); every command has
-`--help`. See [EXAMPLES.md](EXAMPLES.md) for sample output.
-
-### Migrating from flag-style commands
-
-The old `-flag` style still works via a deprecation shim:
-
-```bash
-g -upload f.txt    # → notice: "-upload" is deprecated, use 'g upload' instead
-```
-
-Mapping: `-a`→`accounts`, `-bitly`→`shorten`, `-fd`→`find`,
-`-inform`→`notify`, `-jellyfin`→`push`, `-regex`/`-r`→`grep`, `-upload`/`-u`→`upload`,
-`-encode`, `-cc`, `-audio`, `-wubi`, `-env` (all unchanged names).
+`--help`. Several commands keep short word aliases: `g bitly`, `g fd`, `g regex`,
+`g inform`, `g jellyfin`, `g deepl`, `g acc`. See [EXAMPLES.md](EXAMPLES.md) for sample output.
 
 ## Development
 

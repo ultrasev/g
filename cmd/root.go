@@ -4,7 +4,6 @@ package cmd
 import (
 	"fmt"
 	"os"
-	"sort"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -14,38 +13,13 @@ import (
 var version = "dev"
 
 func init() {
-	// render a command's old flag aliases as "(-u, -upload)" in the usage
-	// template, derived from the legacy shim map
-	cobra.AddTemplateFunc("legacyFlags", func(cmd string) string {
-		var flags []string
-		for flag, mapped := range legacy {
-			if mapped == cmd && !strings.HasPrefix(flag, "--") {
-				flags = append(flags, flag)
-			}
-		}
-		if len(flags) == 0 {
+	// render a command's aliases as "(a, b)" for the usage template
+	cobra.AddTemplateFunc("aliases", func(a []string) string {
+		if len(a) == 0 {
 			return ""
 		}
-		sort.Strings(flags)
-		return "(" + strings.Join(flags, ", ") + ")"
+		return "(" + strings.Join(a, ", ") + ")"
 	})
-}
-
-// legacy maps the old flag-style invocations (g -upload x) to subcommands
-// (g upload x) so existing muscle memory and scripts keep working.
-var legacy = map[string]string{
-	"-a": "accounts", "--a": "accounts",
-	"-audio": "audio", "--audio": "audio",
-	"-bitly": "shorten", "--bitly": "shorten",
-	"-cc": "cc", "--cc": "cc",
-	"-encode": "encode", "--encode": "encode",
-	"-env": "env", "--env": "env",
-	"-fd": "find", "--fd": "find",
-	"-inform": "notify", "--inform": "notify",
-	"-jellyfin": "push", "--jellyfin": "push",
-	"-r": "grep", "--r": "grep", "-regex": "grep", "--regex": "grep",
-	"-u": "upload", "--u": "upload", "-upload": "upload", "--upload": "upload",
-	"-wubi": "wubi", "--wubi": "wubi",
 }
 
 func newRootCmd() *cobra.Command {
@@ -91,13 +65,13 @@ Examples:
 {{.Example}}{{end}}{{if .HasAvailableSubCommands}}{{$cmds := .Commands}}{{if eq (len .Groups) 0}}
 
 Available Commands:{{range $cmds}}{{if (or .IsAvailableCommand (eq .Name "help"))}}
-  {{rpad .Name .NamePadding }} {{rpad (legacyFlags .Name) 14}} {{.Short}}{{end}}{{end}}{{else}}{{range $group := .Groups}}
+  {{rpad .Name .NamePadding }} {{rpad (aliases .Aliases) 12}} {{.Short}}{{end}}{{end}}{{else}}{{range $group := .Groups}}
 
 {{.Title}}{{range $cmds}}{{if (and (eq .GroupID $group.ID) (or .IsAvailableCommand (eq .Name "help")))}}
-  {{rpad .Name .NamePadding }} {{rpad (legacyFlags .Name) 14}} {{.Short}}{{end}}{{end}}{{end}}{{if not .AllChildCommandsHaveGroup}}
+  {{rpad .Name .NamePadding }} {{rpad (aliases .Aliases) 12}} {{.Short}}{{end}}{{end}}{{end}}{{if not .AllChildCommandsHaveGroup}}
 
 Additional Commands:{{range $cmds}}{{if (and (eq .GroupID "") (or .IsAvailableCommand (eq .Name "help")))}}
-  {{rpad .Name .NamePadding }} {{rpad (legacyFlags .Name) 14}} {{.Short}}{{end}}{{end}}{{end}}{{end}}{{end}}{{if .HasAvailableLocalFlags}}
+  {{rpad .Name .NamePadding }} {{rpad (aliases .Aliases) 12}} {{.Short}}{{end}}{{end}}{{end}}{{end}}{{end}}{{if .HasAvailableLocalFlags}}
 
 Flags:
 {{.LocalFlags.FlagUsages | trimTrailingWhitespaces}}{{end}}{{if .HasAvailableInheritedFlags}}
@@ -111,16 +85,9 @@ Additional help topics:{{range .Commands}}{{if .IsAdditionalHelpTopicCommand}}
 Use "{{.CommandPath}} [command] --help" for more information about a command.{{end}}
 `
 
-// Execute runs the root command with legacy-argument shimming and process
-// exit-code handling. It never returns normally on error.
+// Execute runs the root command and handles process exit codes.
+// It never returns normally on error.
 func Execute() {
-	if len(os.Args) > 1 {
-		if mapped, ok := legacy[os.Args[1]]; ok {
-			fmt.Fprintf(os.Stderr, "note: %q is deprecated, use 'g %s' instead\n", os.Args[1], mapped)
-			os.Args[1] = mapped
-		}
-	}
-
 	root := newRootCmd()
 	root.AddCommand(
 		newAccountsCmd(),
