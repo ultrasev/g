@@ -1,0 +1,9 @@
+# Secrets — never commit
+.env
+# filled-in config (template: g.env.example)
+g.env
+
+# Binaries
+g
+g-linux-*
+dist/
