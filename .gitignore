@@ -7,3 +7,6 @@ g.env
 g
 g-linux-*
 dist/
+
+# junk file created by `g cc`
+cc.txt

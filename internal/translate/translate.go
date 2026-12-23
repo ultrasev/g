@@ -1,42 +1,40 @@
-package apps
+// Package translate provides DeepL translation. Chinese input is translated
+// to English; anything else to Chinese.
+package translate
 
 import (
 	"encoding/json"
 	"fmt"
-	"io"
 	"net/http"
 	"net/url"
 	"strings"
+
+	"github.com/ultrasev/g/internal/config"
 )
 
-const (
-	DEEPL_ENDPOINT      = "https://api-free.deepl.com/v2/translate"
-	LangEN         Lang = "EN"
-	LangZH         Lang = "ZH"
-)
+const endpoint = "https://api-free.deepl.com/v2/translate"
 
 type Lang string
+
+const (
+	En Lang = "EN"
+	Zh Lang = "ZH"
+)
 
 // targetLang picks the output language by script: Chinese in → English out,
 // anything else → Chinese out.
 func targetLang(text string) Lang {
 	for _, c := range text {
 		if c >= '一' && c <= '龥' {
-			return LangEN
+			return En
 		}
 	}
-	return LangZH
+	return Zh
 }
 
-type Translation struct {
-	Translations []struct {
-		Text string `json:"text"`
-	} `json:"translations"`
-}
-
-// Deepl translates text via the DeepL API using the G_DEEPL_AUTH_KEY setting.
-func Deepl(text string) (string, error) {
-	key, err := Need("G_DEEPL_AUTH_KEY")
+// Translate returns text translated via DeepL, using G_DEEPL_AUTH_KEY.
+func Translate(text string) (string, error) {
+	key, err := config.Need("G_DEEPL_AUTH_KEY")
 	if err != nil {
 		return "", err
 	}
@@ -45,11 +43,11 @@ func Deepl(text string) (string, error) {
 	params.Add("text", text)
 	params.Add("target_lang", string(targetLang(text)))
 
-	// DeepL retired the auth_key form field; the key goes in a header now.
-	req, err := http.NewRequest("POST", DEEPL_ENDPOINT, strings.NewReader(params.Encode()))
+	req, err := http.NewRequest("POST", endpoint, strings.NewReader(params.Encode()))
 	if err != nil {
 		return "", err
 	}
+	// DeepL retired the auth_key form field; the key goes in a header now.
 	req.Header.Set("Authorization", "DeepL-Auth-Key "+key)
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 
@@ -59,17 +57,16 @@ func Deepl(text string) (string, error) {
 	}
 	defer resp.Body.Close()
 
-	body, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return "", fmt.Errorf("reading response: %w", err)
+	var result struct {
+		Translations []struct {
+			Text string `json:"text"`
+		} `json:"translations"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		return "", fmt.Errorf("parsing response: %w", err)
 	}
 	if resp.StatusCode != http.StatusOK {
-		return "", fmt.Errorf("deepl: HTTP %d: %s", resp.StatusCode, string(body))
-	}
-
-	var result Translation
-	if err := json.Unmarshal(body, &result); err != nil {
-		return "", fmt.Errorf("parsing response: %w", err)
+		return "", fmt.Errorf("deepl: HTTP %d", resp.StatusCode)
 	}
 	if len(result.Translations) == 0 {
 		return "", fmt.Errorf("deepl returned no translation")

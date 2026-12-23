@@ -1,4 +1,7 @@
-package apps
+// Package config resolves g's runtime settings from the process environment
+// and, as a fallback, from a local env file (~/.config/g.env or $G_ENV).
+// Values are read lazily at call time; nothing is compiled into the binary.
+package config
 
 import (
 	"fmt"
@@ -8,10 +11,8 @@ import (
 	"sync"
 )
 
-// ConfigKeys are the settings g reads at runtime, in the order `g -env` shows
-// them. A value is looked up in the process environment first, then in the
-// config file. Nothing is ever compiled into the binary.
-var ConfigKeys = []string{
+// Keys are the settings g reads, in the order `g env` lists them.
+var Keys = []string{
 	"G_BITLY_TOKEN",
 	"G_DEEPL_AUTH_KEY",
 	"G_INFORM_ENDPOINT",
@@ -21,8 +22,8 @@ var ConfigKeys = []string{
 	"G_UPLOAD_ENDPOINT",
 }
 
-// EnvPath is the config file: $G_ENV when set, otherwise ~/.config/g.env.
-func EnvPath() string {
+// Path is the config file: $G_ENV when set, otherwise ~/.config/g.env.
+func Path() string {
 	if p := os.Getenv("G_ENV"); p != "" {
 		return p
 	}
@@ -34,12 +35,12 @@ func EnvPath() string {
 }
 
 var (
-	loadOnce sync.Once
-	fileEnv  map[string]string
+	once  sync.Once
+	cache map[string]string
 )
 
 // parseEnv parses KEY=VALUE lines. Blank lines and # comments are skipped;
-// an optional "export " prefix and surrounding quotes are removed.
+// an optional "export " prefix and matching surrounding quotes are removed.
 func parseEnv(data string) map[string]string {
 	m := map[string]string{}
 	for _, line := range strings.Split(data, "\n") {
@@ -60,12 +61,10 @@ func parseEnv(data string) map[string]string {
 	return m
 }
 
-// loadFile reads the config file once per process. A missing or unreadable
-// file is not an error: lookups simply report every key as unset.
 func loadFile() {
-	loadOnce.Do(func() {
-		fileEnv = map[string]string{}
-		p := EnvPath()
+	once.Do(func() {
+		cache = map[string]string{}
+		p := Path()
 		if p == "" {
 			return
 		}
@@ -73,56 +72,62 @@ func loadFile() {
 		if err != nil {
 			return
 		}
-		fileEnv = parseEnv(string(data))
+		cache = parseEnv(string(data))
 	})
 }
+
+// Source names where a setting was found.
+const (
+	SourceEnv   = "env"
+	SourceFile  = "file"
+	SourceUnset = ""
+)
 
 // Lookup returns the value for key and where it came from: "env", "file",
 // or "" when it is not set anywhere.
 func Lookup(key string) (value, source string) {
 	if v, ok := os.LookupEnv(key); ok && v != "" {
-		return v, "env"
+		return v, SourceEnv
 	}
 	loadFile()
-	if v, ok := fileEnv[key]; ok && v != "" {
-		return v, "file"
+	if v, ok := cache[key]; ok && v != "" {
+		return v, SourceFile
 	}
-	return "", ""
+	return "", SourceUnset
 }
 
-// Secret returns the setting key from the environment or the config file,
-// or "" when unset. File values are kept in-process and never exported to
-// child processes.
-func Secret(key string) string {
+// Get returns the setting for key, or "" when unset. File values stay
+// in-process and are never exported to child processes.
+func Get(key string) string {
 	v, _ := Lookup(key)
 	return v
 }
 
-// Need is Secret for required settings: when the key is unset it returns an
+// Need is Get for required settings: when the key is unset it returns an
 // actionable error instead of letting the downstream API call fail obscurely.
 func Need(key string) (string, error) {
 	v, src := Lookup(key)
-	if src == "" {
-		return "", fmt.Errorf("%s is not set — add it to %s (template: g.env.example) or export it", key, EnvPath())
+	if src == SourceUnset {
+		return "", fmt.Errorf("%s is not set — add it to %s (template: g.env.example) or export it", key, Path())
 	}
 	return v, nil
 }
 
-// EnvEntry is one row of `g -env` output.
-type EnvEntry struct {
+// Entry is one row of `g env` output.
+type Entry struct {
 	Key    string
 	Source string // "env", "file" or "" (unset)
 }
 
-// EnvStatus reports the config path, whether that file exists, and the
-// source of every ConfigKeys entry. Values are intentionally not returned.
-func EnvStatus() (path string, fileExists bool, entries []EnvEntry) {
-	path = EnvPath()
+// Status reports the config path, whether that file exists, and the source
+// of every Keys entry. Values are intentionally not returned.
+func Status() (path string, fileExists bool, entries []Entry) {
+	path = Path()
 	_, err := os.Stat(path)
 	fileExists = err == nil
-	for _, k := range ConfigKeys {
+	for _, k := range Keys {
 		_, src := Lookup(k)
-		entries = append(entries, EnvEntry{Key: k, Source: src})
+		entries = append(entries, Entry{Key: k, Source: src})
 	}
 	return path, fileExists, entries
 }
