@@ -12,18 +12,8 @@ g env
 ```
 config: /Users/you/.config/g.env
   G_BITLY_TOKEN        ✓ set (file)
-  G_DEEPL_AUTH_KEY     ✓ set (file)
-  G_INFORM_ENDPOINT    ✓ set (file)
+  G_JELLYFIN_HOST      ✓ set (file)
   ...
-```
-
-## 翻译（DeepL）
-
-中文自动译成英文，其他语言译成中文。需要 `G_DEEPL_AUTH_KEY`。
-
-```bash
-g translate 你好世界          # → Hello, World
-g translate "Hello world"     # → 你好，世界
 ```
 
 ## URL 短链接（Bitly）
@@ -38,27 +28,19 @@ g shorten https://example.com/very/long/url
 https://bit.ly/4Do9vQD
 ```
 
-## 推送通知
-
-需要 `G_INFORM_ENDPOINT`。
-
-```bash
-g notify "部署完成"
-g notify --title "CI" --url "https://example.com/build/42" "部署完成"
-```
-
 ## Jellyfin 文件传输
 
 通过 SCP 把视频传到 Jellyfin 媒体服务器，目标由 `G_JELLYFIN_USER` / `G_JELLYFIN_HOST` / `G_JELLYFIN_DEST` 组合而成。
 
 ```bash
-g push movie.mp4
+g push "1052446.mp4"
 ```
 
+命令输出：
 ```
-Transferring: movie.mp4
+Transferring: 1052446.mp4
         To: user@jellyfin-host:/data/jellyfin/media/movies/
-movie.mp4                100%  1003MB  15.2MB/s   01:06
+1052446.mp4                100%  1003MB  15.2MB/s   01:06
 [ok] transfer complete
 ```
 **注意**：如果未配置 SSH 密钥，执行时会要求输入密码。
@@ -83,26 +65,10 @@ Progress  5.23 MB / 5.23 MB [====================] 100% 2.5 MB/s
 
 ## 其他常用命令
 
-### 文件操作
 ```bash
-g cc 100          # 创建 100MB 的随机文件 cc.txt
-g find "*.mp4"    # 按名字查找文件
-g grep "function" # 搜索文件内容
-```
-
-### 文本处理
-```bash
-g encode "Hello World"   # 字符串混淆编码
-g wubi wo                # 五笔编码查询
-```
-
-### 音频处理
-```bash
-g audio "song.mp3"   # 提取音频元数据（需要 ffprobe）
-```
-
-### Shell 补全
-```bash
-g completion bash > /usr/local/etc/bash_completion.d/g   # macOS bash
-g completion zsh > ~/.zfunc/_g                           # zsh
+g accounts            # 随机账号名与密码
+g cc 100              # 创建 100MB 的随机文件 cc.txt
+g audio "song.mp3"    # 提取音频元数据（需要 ffprobe）
+g wubi wo             # 五笔编码查询
+g env                 # 查看配置状态
 ```

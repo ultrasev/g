@@ -37,6 +37,9 @@ they are read from the environment, then ~/.config/g.env
 		SilenceErrors: true, // Execute handles printing + exit codes
 	}
 
+	// hide cobra's `completion` command — not needed for this tool
+	root.CompletionOptions.DisableDefaultCmd = true
+
 	// list aliases inline in the root help, e.g. "shorten (bitly)  Shorten a URL"
 	root.SetUsageTemplate(usageTemplate)
 
@@ -94,13 +97,8 @@ func Execute() {
 		newAudioCmd(),
 		newShortenCmd(),
 		newCCCmd(),
-		newEncodeCmd(),
 		newEnvCmd(),
-		newFindCmd(),
-		newGrepCmd(),
-		newNotifyCmd(),
 		newPushCmd(),
-		newTranslateCmd(),
 		newUploadCmd(),
 		newWubiCmd(),
 	)

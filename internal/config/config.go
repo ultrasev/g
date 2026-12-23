@@ -14,8 +14,6 @@ import (
 // Keys are the settings g reads, in the order `g env` lists them.
 var Keys = []string{
 	"G_BITLY_TOKEN",
-	"G_DEEPL_AUTH_KEY",
-	"G_INFORM_ENDPOINT",
 	"G_JELLYFIN_USER",
 	"G_JELLYFIN_HOST",
 	"G_JELLYFIN_DEST",

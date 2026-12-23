@@ -1,10 +1,10 @@
 # g — personal CLI toolkit
 
-A single static Go binary with a handful of everyday commands: translate, shorten URLs,
-push notifications, upload files, SCP to Jellyfin, Wubi lookup, file search, and more.
+A single static Go binary with a handful of everyday commands: shorten URLs, upload
+files, SCP to Jellyfin, Wubi lookup, random credentials, audio metadata.
 
 Built with [cobra](https://github.com/spf13/cobra): POSIX flags, `--help` everywhere,
-shell completions, typo suggestions, and proper exit codes.
+typo suggestions, and proper exit codes.
 
 **Nothing personal is compiled in.** Tokens and server addresses live in a local config
 file that you copy to each device yourself.
@@ -39,26 +39,19 @@ g env                         # shows the path and which keys are set (never the
 ## Commands
 
 ```bash
-g accounts                 # Random account names and passwords        (alias: acc)
-g audio <file>             # Audio metadata (needs ffprobe)
-g shorten <url>            # Shorten a URL via Bitly                   G_BITLY_TOKEN
-g cc <MB>                  # Create a junk cc.txt of N MB
-g encode <string>          # Obfuscate a string
-g env                      # Config path + which keys are set
-g find <pattern> [path]    # Find files by glob/substring              (alias: fd)
-g grep <keyword>           # Search file contents (skips .git)         (alias: regex)
-g notify <message>         # Push a notification                       G_INFORM_ENDPOINT
-g push <file>              # scp to the Jellyfin server                G_JELLYFIN_*
-g translate <text>         # DeepL zh<->en                             G_DEEPL_AUTH_KEY
-g upload <file>            # Upload a file, get share links            G_UPLOAD_ENDPOINT
-g wubi <pinyin>            # Wubi code lookup
-g --version                # Print version (-v)
-g completion [bash|zsh|fish|powershell]
+g accounts             # Random account names and passwords    (alias: acc)
+g audio <file>         # Audio metadata (needs ffprobe)
+g shorten <url>        # Shorten a URL via Bitly               G_BITLY_TOKEN  (alias: bitly)
+g cc <MB>              # Create a junk cc.txt of N MB
+g env                  # Config path + which keys are set
+g push <file>          # scp to the Jellyfin server            G_JELLYFIN_*   (alias: jellyfin)
+g upload <file>        # Upload a file, get share links        G_UPLOAD_ENDPOINT
+g wubi <pinyin>        # Wubi code lookup
+g --version            # Print version (-v)
 ```
 
-Flags follow POSIX conventions (`--title`, `--url`, `--icon`); every command has
-`--help`. Several commands keep short word aliases: `g bitly`, `g fd`, `g regex`,
-`g inform`, `g jellyfin`, `g deepl`, `g acc`. See [EXAMPLES.md](EXAMPLES.md) for sample output.
+Flags follow POSIX conventions; every command has `--help`.
+See [EXAMPLES.md](EXAMPLES.md) for sample output.
 
 ## Development
 
@@ -67,7 +60,7 @@ Flags follow POSIX conventions (`--title`, `--url`, `--icon`); every command has
 ├── main.go            # entry point
 ├── cmd/               # cobra commands (CLI layer: parsing + output)
 └── internal/          # feature logic (accounts, audio, bitly, config, files,
-                       #   inform, jellyfin, obfuscate, translate, upload, wubi)
+                       #   jellyfin, upload, wubi)
 ```
 
 ```bash
@@ -79,7 +72,7 @@ go vet ./... && gofmt -l .
 Releases are cut by [goreleaser](https://goreleaser.com) via GitHub Actions on every `v*` tag:
 
 ```bash
-git tag v0.2.0 && git push origin v0.2.0
+git tag v0.4.0 && git push origin v0.4.0
 ```
 
 ## License
