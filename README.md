@@ -67,7 +67,7 @@ The old `-flag` style still works via a deprecation shim:
 g -upload f.txt    # → notice: "-upload" is deprecated, use 'g upload' instead
 ```
 
-Mapping: `-a`→`accounts`, `-bitly`→`shorten`, `-deepl`→`translate`, `-fd`→`find`,
+Mapping: `-a`→`accounts`, `-bitly`→`shorten`, `-fd`→`find`,
 `-inform`→`notify`, `-jellyfin`→`push`, `-regex`/`-r`→`grep`, `-upload`/`-u`→`upload`,
 `-encode`, `-cc`, `-audio`, `-wubi`, `-env` (all unchanged names).
 
